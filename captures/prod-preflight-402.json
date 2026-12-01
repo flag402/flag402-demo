@@ -1,0 +1,47 @@
+{
+  "capturedAt": "2026-11-30T21:16:18.418Z",
+  "paid": false,
+  "mode": "unpaid inspect of live production /preflight",
+  "preflight": {
+    "url": "https://api.cifr.solutions/preflight?url=https%3A%2F%2Fapi.onesource.io%2Fapi%2Fchain%2Fblock-number&expectedPrice=0.01",
+    "sellerUrl": "https://api.onesource.io/api/chain/block-number",
+    "status": 402,
+    "x402Version": 2,
+    "selected": {
+      "x402Version": 2,
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "payTo": "0x662985573548561855F16a8fD0b074Bc61232311",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "amountAtomic": "10000",
+      "amountUsdc": 0.01
+    },
+    "capAtomic": "10000",
+    "policy": "accepted"
+  },
+  "sellerInspect": {
+    "sellerUrl": "https://api.onesource.io/api/chain/block-number",
+    "status": 402,
+    "accepts": [
+      {
+        "x402Version": 2,
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "payTo": "0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "amountAtomic": "1000",
+        "amountUsdc": 0.001
+      },
+      {
+        "x402Version": 2,
+        "scheme": "batch-settlement",
+        "network": "eip155:8453",
+        "payTo": "0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "amountAtomic": "1000",
+        "amountUsdc": 0.001
+      }
+    ],
+    "note": "unpaid seller 402 only; this demo does not pay the seller and does not apply Flag402's payTo allowlist to a third-party offer"
+  }
+}

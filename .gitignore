@@ -1,0 +1,12 @@
+DEMO-RESULT.md
+node_modules/
+.env
+.env.*
+!.env.example
+*.key
+flag402-private-key
+*.pem
+*.secret
+recordings/*.cast
+recordings/*.ttyrec
+.DS_Store

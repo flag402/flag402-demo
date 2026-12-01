@@ -1,0 +1,124 @@
+# Flag402 check-before-you-pay demo — unpaid / dry-run recording
+
+# Recorded on 2026-11-30, 4:22 PM Eastern (America/New_York).
+
+# No private keys were loaded. No payments were made.
+
+# 1) LIVE unpaid inspect of production /preflight (HTTP 402 only). Not mocked.
+$ node check-before-you-pay.mjs --inspect
+=== Unpaid inspect of live production /preflight (no payment, no key) ===
+mode: inspect (no payment)
+preflight: https://api.cifr.solutions/preflight?url=https%3A%2F%2Fapi.onesource.io%2Fapi%2Fchain%2Fblock-number&expectedPrice=0.01
+seller:   https://api.onesource.io/api/chain/block-number
+status: 402
+policy: accepted
+selected offer:
+  network: eip155:8453
+  payTo:   0x662985573548561855F16a8fD0b074Bc61232311
+  asset:   0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+  amount:  10000 atomic (0.01 USDC)
+  scheme:  exact
+cap: 10000 atomic USDC ($0.01)
+
+=== Unpaid inspect of the seller URL (optional, no payment) ===
+seller: https://api.onesource.io/api/chain/block-number
+status: 402
+offers: eip155:8453 1000 to 0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea; eip155:8453 1000 to 0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea
+unpaid seller 402 only; this demo does not pay the seller and does not apply Flag402's payTo allowlist to a third-party offer
+
+No payment was made. This demo stops here.
+
+# 2) MOCKED walkthrough: fixture 402s (wrong payTo, over cap, Polygon, …) and fixture reports.
+$ node check-before-you-pay.mjs --mocked
+=== MOCKED walkthrough (no network, no payment, no keys) ===
+
+1) Cap / allowlist / network policy on fixture 402 offers:
+  PASS  valid Flag402 preflight offer ($0.01, Base, allowlisted payTo)
+  REFUSE wrong payTo
+        Aborting before sign: no acceptable payment option (preflight 402: payTo is 0x000000000000000000000000000000000000dEaD, expected 0x662985573548561855F16a8fD0b074Bc61232311)
+  REFUSE amount above cap ($0.010001)
+        Aborting before sign: no acceptable payment option (preflight 402: amount 10001 exceeds cap 10000 atomic USDC)
+  REFUSE amount at the SDK default cap ($1)
+        Aborting before sign: no acceptable payment option (preflight 402: amount 1000000 exceeds cap 10000 atomic USDC)
+  REFUSE wrong network (Ethereum mainnet)
+        Aborting before sign: no acceptable payment option (preflight 402: network is eip155:1, expected eip155:8453)
+  REFUSE Polygon offer (eip155:137)
+        Aborting before sign: no acceptable payment option (preflight 402: network is eip155:137, expected eip155:8453)
+  REFUSE Arc offer (eip155:5042002)
+        Aborting before sign: no acceptable payment option (preflight 402: network is eip155:5042002, expected eip155:8453)
+  REFUSE wrong asset
+        Aborting before sign: no acceptable payment option (preflight 402: asset is 0x0000000000000000000000000000000000000001, expected official Base USDC)
+  PASS  first offer is Polygon, second is a valid Flag402 preflight offer
+  REFUSE no acceptable options (wrong payTo and over cap)
+        Aborting before sign: no acceptable payment option (preflight 402: payTo is 0x000000000000000000000000000000000000dEaD, expected 0x662985573548561855F16a8fD0b074Bc61232311; preflight 402: amount 999999 exceeds cap 10000 atomic USDC)
+
+2) Example decision policy on fixture preflight reports:
+  pass: verdict=pass score=10 -> paySeller=true (preflight verdict is pass; this demo still does not pay the seller)
+  warn: verdict=warn score=90 -> paySeller=false (review before paying (verdict is warn))
+  fail: verdict=fail score=100 -> paySeller=false (skip seller (verdict is fail))
+
+This demo stops at the decision. It never reuses an uncapped x402 client
+and it never pays the unknown seller.
+
+# 3) Unit tests (mocked 402s; no live payments). 33/33.
+$ npm test
+
+> flag402-preflight-demo@0.1.0 test
+> node --test test/*.test.mjs
+
+▶ CLI paid-path refusal
+  ✔ refuses --confirm-paid and similar flags without making a network call (85.767303ms)
+✔ CLI paid-path refusal (86.5266ms)
+▶ preflight client config
+  ✔ registers only Base eip155:8453 (22.830063ms)
+  ✔ sets a $0.01 spend cap and a preflight selector; never disables spend controls (1.022977ms)
+  ✔ requires a signer (0.458194ms)
+✔ preflight client config (25.251889ms)
+▶ seller client config is a separate, explicitly capped client
+  ✔ refuses to build without an explicit cap or payTo (0.971087ms)
+  ✔ refuses the SDK default $1 cap, spendControls: false, other networks, and Flag402's payTo (0.841658ms)
+  ✔ builds a Base-only config with its own cap and selector, distinct from the preflight client (0.871378ms)
+✔ seller client config is a separate, explicitly capped client (2.979034ms)
+▶ example decision policy
+  ✔ pays the seller only on pass, and only as a decision (1.63955ms)
+  ✔ skips warn and fail, and unknown verdicts (0.151658ms)
+✔ example decision policy (2.652223ms)
+▶ key file permissions and documented filename
+  ✔ documents flag402-private-key as the conventional filename and gitignores it (0.7167ms)
+  ✔ loads a mode 600 key file and does not print the key (1.61441ms)
+  ✔ refuses a group-readable key file (0640) before using it (0.733168ms)
+  ✔ refuses a world-readable key file (0644) (0.42006ms)
+  ✔ refuses a world-readable key file (0604) (0.406327ms)
+✔ key file permissions and documented filename (4.83611ms)
+▶ preflight payment policy
+  ✔ accepts the live-shaped Flag402 $0.01 Base offer (1.555505ms)
+  ✔ refuses a different payTo (0.568982ms)
+  ✔ refuses an amount above the $0.01 cap (0.166763ms)
+  ✔ refuses the SDK default $1 amount (0.14692ms)
+  ✔ accepts a lower amount under the cap (0.123552ms)
+  ✔ refuses a wrong network (0.148302ms)
+  ✔ refuses a Polygon offer (0.163434ms)
+  ✔ refuses an Arc offer (0.130498ms)
+  ✔ refuses a non-USDC asset even when payTo, network, and amount match (0.149076ms)
+  ✔ skips a Polygon offer and selects a later valid Flag402 offer (0.232391ms)
+  ✔ does not pay a valid-looking offer that is over cap even if it is listed after a Polygon offer (0.15624ms)
+  ✔ is case-insensitive for payTo and asset (0.124493ms)
+  ✔ refuses a non-exact scheme (0.153283ms)
+  ✔ refuses a missing scheme (1.157461ms)
+  ✔ rejects an ambiguous 402 with more than one valid accept (0.262807ms)
+  ✔ refuses a missing or non-integer amount (0.137868ms)
+✔ preflight payment policy (7.077615ms)
+▶ seller selector (separate policy, never uncapped)
+  ✔ requires an explicit payTo and cap (0.196593ms)
+  ✔ accepts the allowlisted seller under its own cap and refuses Flag402's payTo (0.129554ms)
+  ✔ refuses a seller amount above the seller's own cap (0.075809ms)
+✔ seller selector (separate policy, never uncapped) (0.533872ms)
+ℹ tests 33
+ℹ suites 7
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 313.330992
+
