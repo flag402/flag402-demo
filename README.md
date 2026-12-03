@@ -10,7 +10,7 @@ This is a risk-signal helper, not a guarantee, and not a sanctions or AML compli
 
 - **Payment:** USDC via x402 on Base only (`eip155:8453`). Price: $0.01 per successful `/preflight` call. Invalid input returns HTTP 400 and is not charged. Unpaid calls return HTTP 402.
 - **No `chain` parameter** on `/preflight`.
-- Seller history is read on the chain(s) the seller's 402 quotes, among Base, Polygon PoS, and Arc (about 1 hour, 25 hours, and 8 hours).
+- Seller history is read on Base only (about 1 hour).
 - **Last-hour buyer realness** comes from payments on Base.
 - **Verdicts** are rule-based risk signals, not guarantees. Values: `pass`, `warn`, or `fail`.
 - **OFAC coverage** is SDN digital-currency addresses only. A clear screen means no match on the SDN digital-currency addresses checked, with list metadata in the response when present. Not a sanctions or AML compliance program.
